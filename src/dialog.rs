@@ -1,46 +1,46 @@
+use crate::svg::{Icon, IconName};
 use crate::assets::dialog_styles::DIALOG_STYLES;
 use crate::DialogWithoutButtonProps;
 #[allow(non_snake_case)]
 use dioxus::prelude::*;
 
-/// Usage with Tailwind (but Tailwind is an option):
+/// Shows the dialog while `show_modal` is true. Both close buttons reset the signal, as does
+/// Escape when focus is inside the overlay. Omit `wrap_class` for the default scrollable panel.
+/// A nonempty value replaces its wrapper class.
+///
+/// # Props
+///
+/// | Prop | Rust type | Required or default | Use |
+/// | --- | --- | --- | --- |
+/// | `show_modal` | `Signal<bool>` | Required | Set to true to show the dialog. Closing it resets the same signal. |
+/// | `dialog_content` | `Option<Element>` | `Placeholder text` | Body of the dialog, supplied with `rsx!`. |
+/// | `wrap_class` | `String` | `Empty string` | Nonempty classes replace the default `dialog-wrap` class. |
+/// | `close_button_class` | `Option<String>` | `dialog-close-button` | Replacement classes for the footer button. |
+/// | `close_button_label` | `Option<String>` | `Close` | Visible text on the footer button. |
+/// | `cross_svg_class` | `Option<String>` | `dialog-cross-svg` | Replacement classes for the close icon. |
+///
+/// # Example
+///
 /// ```rust
-/// use dioxus::prelude::Element;
+/// use dioxus::prelude::*;
+/// use freyr::prelude::*;
 ///
 /// #[component]
-/// fn MyDialog() -> Element {
-///  let mut show_dialog = use_signal(|| false);
-///
-///     let dialog_props = DialogWithoutButtonProps {
-///         show_modal: show_dialog,
-///         dialog_content: Some(rsx! {
-///         h2 { class: "text-xl font-semibold mb-4", "Add a new To-Do" }
-///         input {
-///             r#type: "text",
-///             class: "border rounded p-2 w-full",
-///             placeholder: "Enter task..."
-///         }
-///     }),
-///         wrap_class: "bg-white rounded-lg shadow-lg w-full max-w-md p-6 z-50 relative".to_string(),
-///         close_button_label: Some("Close".to_string()),
-///         close_button_class: Some(
-///             "mt-4 bg-purple-800 text-white px-4 py-2 rounded-lg hover:bg-purple-900 transition".to_string()
-///         ),
-///         cross_svg_class: Some("w-6 h-6 absolute top-4 right-4 text-gray-500 hover:text-black cursor-pointer".to_string()),
-///     };
-///
+/// fn SizeGuide() -> Element {
+///     let mut open = use_signal(|| false);
 ///
 ///     rsx! {
-///         div { class: "min-h-screen bg-gray-100 flex items-center justify-center",
-///             button {
-///                 class: "bg-blue-800 text-white font-bold py-2 px-4 rounded-lg hover:bg-blue-900 transition",
-///                 onclick: move |_| show_dialog.set(true),
-///                 "Show Dialog"
-///             }
-///
-///             DialogWithoutButton { ..dialog_props }
+///         EventButton { label: "View size guide", onclick: move |_| open.set(true) }
+///         Dialog {
+///             show_modal: open,
+///             dialog_content: rsx! {
+///                 h2 { "Size guide" }
+///                 p { "Measure around the chest. Size M fits 96–101 cm." }
+///             },
+///             close_button_label: "Back to product",
 ///         }
 ///     }
+/// }
 /// ```
 #[component]
 pub fn Dialog(mut props: DialogWithoutButtonProps) -> Element {
@@ -48,8 +48,9 @@ pub fn Dialog(mut props: DialogWithoutButtonProps) -> Element {
         style { "{DIALOG_STYLES}" }
         div {
             if *props.show_modal.read() {
-                div { class: "dialog-overlay",
+                div { class: "dialog-overlay", onkeydown: move |e| { if e.key() == Key::Named(NamedKey::Escape) { props.show_modal.set(false); } },
                     div {
+                        role: "dialog", aria_modal: "true",
                         class: if props.wrap_class.is_empty() {
                             "dialog-wrap".to_string()
                         } else {
@@ -57,24 +58,11 @@ pub fn Dialog(mut props: DialogWithoutButtonProps) -> Element {
                         },
 
                         button {
-                            class: "dialog-close-icon",
+                            class: "dialog-close-icon", r#type: "button", aria_label: "Close", autofocus: true,
                             onclick: move |_| props.show_modal.set(false),
-                            svg {
-                                xmlns: "http://www.w3.org/2000/svg",
-                                fill: "none",
-                                view_box: "0 0 24 24",
-                                stroke_width: "2",
-                                stroke: "currentColor",
-                                class: if let Some(class) = &props.cross_svg_class {
-                                    class.to_string()
-                                } else {
-                                    "dialog-cross-svg".to_string()
-                                },
-                                path {
-                                    stroke_linecap: "round",
-                                    stroke_linejoin: "round",
-                                    d: "M6 18L18 6M6 6l12 12",
-                                }
+                            Icon {
+                                name: IconName::Close,
+                                class: props.cross_svg_class.clone().unwrap_or_else(|| "dialog-cross-svg".into()),
                             }
                         }
 
@@ -85,7 +73,7 @@ pub fn Dialog(mut props: DialogWithoutButtonProps) -> Element {
                         }
 
                         div { class: "dialog-actions",
-                            button {
+                            button { r#type: "button",
                                 class: if let Some(class) = &props.close_button_class {
                                     class.to_string()
                                 } else {

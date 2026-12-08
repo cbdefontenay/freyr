@@ -1,9 +1,15 @@
 pub const SPINNER_STYLES: &str = r#"
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-        }
-        .custom-spinner {
-            animation: spin 1s linear infinite;
-        }
-    "#;
+@layer base {
+    @keyframes freyr-spin {
+        to { transform: rotate(1turn); }
+    }
+
+    .custom-spinner {
+        animation: freyr-spin var(--freyr-spinner-duration, 1s) linear infinite;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .custom-spinner { animation-duration: calc(4 * var(--freyr-spinner-duration, 1s)); }
+    }
+}
+"#;

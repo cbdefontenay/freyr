@@ -2,23 +2,44 @@ use crate::assets::button_style::BUTTON_STYLES;
 use crate::enums::basic_button_enums::{ButtonColor, ButtonProps, ButtonUrl};
 use dioxus::prelude::*;
 
-/// Defines which kind of button you want to use: Freyr, Primary, Success, Danger, Black or Transparent.
-/// You may also add a route.
+/// Displays a button using `ButtonColor::Freyr` by default. Supplying `link` renders a router
+/// link. The optional `class` is added to the button or link.
 ///
-/// # Examples
+/// # Props
 ///
-/// Using a "Freyr", and a "Transparent" button:
+/// | Prop | Rust type | Required or default | Use |
+/// | --- | --- | --- | --- |
+/// | `label` | `String` | Required | Visible button or link text. |
+/// | `color` | `ButtonColor` | `Freyr` | Selects the button color scheme. |
+/// | `link` | `Option<ButtonUrl>` | `None` | Supply a router destination in `ButtonUrl.url` to render a link. |
+/// | `class` | `Option<String>` | `None` | Adds CSS classes to the button or link. |
+///
+/// # Example
 ///
 /// ```rust
-/// BasicButton { color: ButtonColor::Primary, label: String::from("Go Home"), link: ButtonUrl { url: "/".to_string() } };
+/// use dioxus::prelude::*;
+/// use freyr::prelude::*;
 ///
-/// // Here the routing is made optional
-/// BasicButton { color: ButtonColor::Freyr, label: String::from("Hello") }
+/// #[component]
+/// fn ShippingLink() -> Element {
+///     rsx! {
+///         BasicButton {
+///             label: "Shipping details",
+///             link: ButtonUrl { url: "/shipping".into() },
+///             color: ButtonColor::Primary,
+///             class: "shipping-link",
+///         }
+///     }
+/// }
 /// ```
-///
-/// Those buttons have arbitrary colors, that you may not customize to you wishes.
 #[component]
-pub fn BasicButton(color: ButtonColor, label: String, link: Option<ButtonUrl>) -> Element {
+pub fn BasicButton(
+    #[props(default = ButtonColor::Freyr)] color: ButtonColor,
+    label: String,
+    link: Option<ButtonUrl>,
+    class: Option<String>,
+) -> Element {
+    let class = class.unwrap_or_default();
     let style_tag = rsx! {
         style { "{BUTTON_STYLES}" }
     };
@@ -27,33 +48,38 @@ pub fn BasicButton(color: ButtonColor, label: String, link: Option<ButtonUrl>) -
         div {
             {style_tag}
             if let Some(link) = link {
-                Link { to: "{link.url}",
-                    button { class: "{color.to_css_class()}", "{label}" }
+                Link { to: "{link.url}", class: "freyr-button {color.to_css_class()} {class}", "{label}"
                 }
             } else {
-                button { class: "{color.to_css_class()}", "{label}" }
+                button { r#type: "button", class: "freyr-button {color.to_css_class()} {class}", "{label}" }
             }
         }
     }
 }
 
-/// Usage of the button with an event attached to it:
+/// Calls `onclick` when activated. The default color is `ButtonColor::Freyr`.
+///
+/// # Props
+///
+/// | Prop | Rust type | Required or default | Use |
+/// | --- | --- | --- | --- |
+/// | `label` | `String` | Required | Visible button or link text. |
+/// | `color` | `ButtonColor` | `Freyr` | Selects the button color scheme. |
+/// | `onclick` | `EventHandler<MouseEvent>` | Required | Callback invoked when the button is activated. |
+///
+/// # Example
 ///
 /// ```rust
+/// use dioxus::prelude::*;
+/// use freyr::prelude::*;
+///
 /// #[component]
-/// pub fn Hero() -> Element {
-///     let mut count = use_signal(|| 0);
-///     let increment = move |_| count += 1;
+/// fn OrderQuantity() -> Element {
+///     let mut quantity = use_signal(|| 1u32);
 ///
 ///     rsx! {
-///         div { class: "mt-20 w-full flex items-center justify-center",
-///             EventButton {
-///                 color: ButtonColor::Freyr,
-///                 onclick: increment,
-///                 label: String::from("Increment"),
-///             }
-///             div { class: "ml-4", "{count}" }
-///         }
+///         EventButton { label: "Add one jacket", onclick: move |_| quantity += 1 }
+///         output { aria_live: "polite", "Quantity: {quantity}" }
 ///     }
 /// }
 /// ```
@@ -67,7 +93,7 @@ pub fn EventButton(props: ButtonProps) -> Element {
         div {
             {style_tag}
             button {
-                class: "{props.color.to_css_class()}",
+                r#type: "button", class: "freyr-button {props.color.to_css_class()}",
                 onclick: move |evt| (props.onclick)(evt),
                 {props.label}
             }

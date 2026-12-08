@@ -28,78 +28,27 @@
 //! - Full customization of colors, sizes, and layouts using configuration structs and enums.
 //! - Easy integration into Dioxus web projects.
 //!
-//! ## Example Usage
+//!
+//! Components include their own styles in the CSS cascade layer `base`. Override them
+//! with an application stylesheet or Tailwind CSS v4 utilities. See [`CarouselSimple`]
+//! for image and control styling, [`TabsPrimary`] for keyboard navigation and
+//! [`FreyrCard`] for an example of adding a class directly to a component.
+//!
+//! The example uses [`FreyrCard`] and [`Accordion`]. Each component reference lists its full props, defaults and usage.
 //!
 //! ```rust
-//! #![allow(non_snake_case)]
 //! use dioxus::prelude::*;
 //! use freyr::prelude::*;
 //!
-//! #[derive(Clone, Routable, Debug, PartialEq)]
-//! enum Route {
-//!     #[layout(Navigation)]
-//!     #[route("/")]
-//!     Home {},
-//! }
-//!
-//!
 //! #[component]
-//! fn Navigation() -> Element {
-//!     let navbar_config = NavbarConfig {
-//!         background_color: ColorScheme::Dark,
-//!         nav_header: Some(String::from("Freyr")),
-//!         orientation: Some(Orientation::Center),
-//!         header_color: HeaderColor::Light,
-//!         nav_items: vec!["Home".to_string(), "About".to_string(), "Contact".to_string()],
-//!         nav_links: vec!["/".to_string(), "/about".to_string(), "/contact".to_string()],
-//!         nav_item_color: NavItemsColor::Custom("#990000"),
-//!         icon_color: IconColor::Custom("#99cc00"), // Sets the color for both the hamburger SVG and the cross SVG.
-//!     };
-//!
+//! fn Product() -> Element {
 //!     rsx! {
-//!         Navbar { navbar_config }
-//!         Outlet::<Route> {}
-//!     }
-//! }
-//!
-//! #[component]
-//! fn Home() -> Element {
-//!     rsx! {
-//!         div {
-//!             BasicButton { color: ButtonColor::Freyr, label: String::from("Go Home"), link: ButtonUrl { url: "/".to_string() } }
-//!             BasicButton { color: ButtonColor::Primary, label: String::from("Go to About"), link: ButtonUrl { url: "/about".to_string() } }
-//!             // Here the routing is made optional
-//!             BasicButton { color: ButtonColor::Freyr, label: String::from("Hello") }
-//!
-//!         }
-//!     }
-//! }
-//!
-//! #[component]
-//! fn Dropdown() -> Element {
-//!     let dropdown_items = vec![
-//!        DropdownItem { label: String::from("Freyr"), url: String::from("/") },
-//!        DropdownItem { label: "See freyr's components".to_string(), url: "/components".to_string() },
-//!        DropdownItem { label: "Learn about dioxus".to_string(), url: "/learn-dioxus".to_string() },
-//!    ];
-//!
-//!    let config_dropdown = DropdownConfig {
-//!        title: String::from("Menu"),
-//!        label: dropdown_items,
-//!        background_color: DropdownColorScheme::Freyr,
-//!        title_color: DropdownTitleColor::Light,
-//!        labels_color: DropdownLabelsColor::Dark,
-//!        hover_color: DropdownHoverColor::Custom("#03346E"),
-//!    };
-//!     rsx! {
-//!         div {
-//!             DropdownMenu { config_dropdown }
+//!         FreyrCard { class: "product-card",
+//!             Accordion { title: "Materials", accordion_text: "Linen and cotton." }
 //!         }
 //!     }
 //! }
 //! ```
-//!
-//! For more documentation about the actual components, please go to the [functions](https://docs.rs/freyr/latest/freyr/#functions).
 mod accordion;
 mod assets;
 mod basic_button;
@@ -110,8 +59,8 @@ mod enums;
 mod nav_bar;
 mod navbar_with_logo;
 pub mod prelude;
-mod scripts;
 mod spinner;
+pub mod svg;
 mod tabs;
 mod card;
 

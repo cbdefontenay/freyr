@@ -1,34 +1,58 @@
+use crate::svg::{Icon, IconName};
 use crate::assets::navbar_style::NAVBAR_STYLES;
 use crate::enums::navbar_enums::NavbarWithLogoConfig;
 use crate::Orientation;
 use dioxus::prelude::*;
 
-/// This navbar works the same as the normal **navbar** component, but instead of taking a logo as _String_ it takes an _image_.
+/// Uses an image link as the header. Configure `logo_src`, `logo_alt` and `logo_url` on
+/// `NavbarWithLogoConfig`. The menu responds to its container width.
 ///
-/// # Examples
+/// # Props
+///
+/// | Prop | Rust type | Required or default | Use |
+/// | --- | --- | --- | --- |
+/// | `navbar_logo_config` | `NavbarWithLogoConfig` | Required | Sets the logo asset, its destination and alternative text, plus navigation links and colors. |
+///
+/// **Fields of `NavbarWithLogoConfig`**
+///
+/// Supply every field in a Rust struct literal. For an optional field, pass `None` to use the behavior shown below.
+///
+/// | Field | Rust type | Required or default | Use |
+/// | --- | --- | --- | --- |
+/// | `logo_src` | `Asset` | Required | Dioxus image asset. |
+/// | `logo_url` | `String` | Required | Destination when the logo is activated. |
+/// | `logo_alt` | `String` | Required | Alternative text for the image link. |
+/// | `nav_items` | `Vec<String>` | Required | Link labels in display order. |
+/// | `nav_links` | `Vec<String>` | Required | Destinations paired with labels by index. Supply one per label. |
+/// | `orientation` | `Option<Orientation>` | `Right when None` | Alignment of the navigation links. |
+/// | `background_color` | `ColorScheme` | Required | Navigation bar background. |
+/// | `nav_item_color` | `NavItemsColor` | Required | Link text color. |
+/// | `icon_color` | `IconColor` | Required | Color of the mobile menu and close icons. |
+///
+/// # Example
 ///
 /// ```rust
-///    #[component]
-///    fn Navigation() -> Element {
-///     const LOGO: Asset = asset!("./assets/logo.png");
+/// use dioxus::prelude::*;
+/// use freyr::prelude::*;
 ///
+/// #[component]
+/// fn StoreNavigation(logo: Asset) -> Element {
 ///     let navbar_logo_config = NavbarWithLogoConfig {
-///         background_color: ColorScheme::Freyr,
-///         nav_items: vec!["Home".to_string(), "About".to_string(), "Contact".to_string()],
-///         nav_links: vec!["/".to_string(), "/about".to_string(), "/contact".to_string()],
-///         orientation: Some(Orientation::Center),
+///         logo_src: logo,
+///         logo_alt: "Studio home".into(),
+///         logo_url: "/".into(),
+///         nav_items: vec!["Shipping".into()],
+///         nav_links: vec!["/shipping".into()],
+///         orientation: Some(Orientation::Right),
+///         background_color: ColorScheme::Dark,
 ///         nav_item_color: NavItemsColor::Light,
 ///         icon_color: IconColor::White,
-///         logo_url: String::from("/"),
-///         logo_src: LOGO,
-///         logo_alt: String::from("logo"),
 ///     };
 ///
 ///     rsx! {
 ///         NavbarWithLogo { navbar_logo_config }
-///         Outlet::<Route> {}
 ///     }
-///    }
+/// }
 /// ```
 #[component]
 pub fn NavbarWithLogo(navbar_logo_config: NavbarWithLogoConfig) -> Element {
@@ -44,12 +68,12 @@ pub fn NavbarWithLogo(navbar_logo_config: NavbarWithLogoConfig) -> Element {
     };
 
     rsx! {
-        div {
+        div { class: "freyr-navigation",
             style { "{NAVBAR_STYLES}" }
 
             nav {
                 class: "navbar",
-                style: "background-color: {navbar_logo_config.background_color.as_css_class()};",
+                style: "--freyr-nav-bg: {navbar_logo_config.background_color.as_css_class()};",
 
                 div { class: "nav-div",
 
@@ -62,42 +86,12 @@ pub fn NavbarWithLogo(navbar_logo_config: NavbarWithLogoConfig) -> Element {
                     }
 
                     button {
-                        class: "hamburger",
+                        class: "hamburger", r#type: "button", aria_label: "Menu", aria_expanded: menu_open(),
                         onclick: move |_| menu_open.set(!menu_open()),
 
-                        match menu_open() {
-                            true => {
-                                rsx! {
-                                    svg {
-                                        xmlns: "http://www.w3.org/2000/svg",
-                                        width: "32",
-                                        height: "32",
-                                        view_box: "0 0 24 24",
-                                        fill: "none",
-                                        stroke: "{navbar_logo_config.icon_color.as_css_class()}",
-                                        stroke_width: "2",
-                                        stroke_linecap: "round",
-                                        stroke_linejoin: "round",
-                                        path { d: "M18 6L6 18M6 6L18 18" }
-                                    }
-                                }
-                            }
-                            false => {
-                                rsx! {
-                                    svg {
-                                        xmlns: "http://www.w3.org/2000/svg",
-                                        width: "32",
-                                        height: "32",
-                                        view_box: "0 0 24 24",
-                                        fill: "none",
-                                        stroke: "{navbar_logo_config.icon_color.as_css_class()}",
-                                        stroke_width: "2",
-                                        stroke_linecap: "round",
-                                        stroke_linejoin: "round",
-                                        path { d: "M4 6h16M4 12h16M4 18h16" }
-                                    }
-                                }
-                            }
+                        Icon {
+                            name: if menu_open() { IconName::Close } else { IconName::Menu },
+                            size: 32, color: navbar_logo_config.icon_color.as_css_class(),
                         }
                     }
                 }
@@ -107,14 +101,14 @@ pub fn NavbarWithLogo(navbar_logo_config: NavbarWithLogoConfig) -> Element {
                         true => "menu open",
                         false => "menu",
                     },
-                    style: "background-color: {navbar_logo_config.background_color.as_css_class()};",
+                    style: "--freyr-nav-bg: {navbar_logo_config.background_color.as_css_class()};",
 
                     div { class: "{orientation_class}",
                         for (item , link) in navbar_logo_config.nav_items.iter().zip(navbar_logo_config.nav_links.iter()) {
                             Link {
                                 class: "menu-item",
                                 to: "{link}",
-                                style: "color: {navbar_logo_config.nav_item_color.as_css_class()};",
+                                style: "--freyr-nav-text: {navbar_logo_config.nav_item_color.as_css_class()};",
                                 onclick: move |_| menu_open.set(false),
                                 "{item}"
                             }

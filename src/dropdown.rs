@@ -1,41 +1,49 @@
+use crate::svg::{Icon, IconName};
 use crate::assets::dropdown_styles::DROPDOWN_STYLES;
-use crate::enums::dropdown_enums::{
-    DropdownColorScheme, DropdownConfig, DropdownHoverColor, DropdownItem, DropdownLabelsColor,
-    DropdownTitleColor,
-};
+use crate::DropdownConfig;
 use crate::DropdownButtonConfig;
 use dioxus::prelude::*;
 
-/// `DropdownMenu` is a customizable dropdown menu component.
-/// You can pass a `DropdownConfig` to customize the list of items,
-/// background color, and text color.
+/// Displays links and plain labels. Selecting a link closes the menu. Use
+/// `DropdownItem::without_url` for a noninteractive label.
 ///
-/// # Props:
-/// - `config`: A `DropdownConfig` that specifies the items and styles for the dropdown menu.
+/// # Props
+///
+/// | Prop | Rust type | Required or default | Use |
+/// | --- | --- | --- | --- |
+/// | `config_dropdown` | `DropdownConfig` | Required | Defines the menu trigger, items with optional links, and menu colors. |
+///
+/// **Fields of `DropdownConfig`**
+///
+/// Supply every field in a Rust struct literal. For an optional field, pass `None` to use the behavior shown below.
+///
+/// | Field | Rust type | Required or default | Use |
+/// | --- | --- | --- | --- |
+/// | `title` | `String` | Required | Text on the menu trigger. |
+/// | `label` | `Vec<DropdownItem>` | Required | Each item has a `label` and an optional `url`. Use `None` for plain text. |
+/// | `background_color` | `DropdownColorScheme` | Required | Background of the trigger and menu. |
+/// | `title_color` | `DropdownTitleColor` | Required | Trigger text color. |
+/// | `labels_color` | `DropdownLabelsColor` | Required | Menu item text color. |
+/// | `hover_color` | `DropdownHoverColor` | Required | Background color on item hover. |
 ///
 /// # Example
+///
 /// ```rust
 /// use dioxus::prelude::*;
 /// use freyr::prelude::*;
 ///
 /// #[component]
-/// fn Home() -> Element {
-///     let dropdown_items = vec![
-///         DropdownItem { label: "Home".to_string(), url: Some("/".to_string()) },
-///         DropdownItem { label: "About".to_string(), url: Some("/about".to_string()) },
-///         // without routing
-///         DropdownItem::without_url("A Label without route"),
-///         // Or like that
-///         DropdownItem { label: "Contact".to_string(), url: None },
-///     ];
-///
+/// fn HelpMenu() -> Element {
 ///     let config_dropdown = DropdownConfig {
-///         title: "My dropdown".to_string(),
-///         label: dropdown_items,
-///         background_color: DropdownColorScheme::Freyr,
+///         title: "Customer service".into(),
+///         label: vec![
+///             DropdownItem::new("Shipping", Some("/shipping".into())),
+///             DropdownItem::without_url("Weekdays, 9 am to 5 pm"),
+///         ],
+///         background_color: DropdownColorScheme::Dark,
 ///         title_color: DropdownTitleColor::Light,
 ///         labels_color: DropdownLabelsColor::Light,
-///         hover_color: DropdownHoverColor::Custom("#03346E"),
+///         hover_color: DropdownHoverColor::Custom("#34515b"),
 ///     };
 ///
 ///     rsx! {
@@ -43,10 +51,6 @@ use dioxus::prelude::*;
 ///     }
 /// }
 /// ```
-///
-/// **NOTE:** The name **_"config_dropdown"_** is mandatory.
-///
-
 #[component]
 pub fn DropdownMenu(config_dropdown: DropdownConfig) -> Element {
     let mut is_open = use_signal(|| false);
@@ -55,33 +59,6 @@ pub fn DropdownMenu(config_dropdown: DropdownConfig) -> Element {
         style { "{DROPDOWN_STYLES}" }
     };
 
-    let arrow_down_svg = rsx! {
-        svg {
-            xmlns: "http://www.w3.org/2000/svg",
-            view_box: "0 0 24 24",
-            fill: "none",
-            stroke: "currentColor",
-            stroke_width: "2",
-            stroke_linecap: "round",
-            stroke_linejoin: "round",
-            class: "feather feather-chevron-down",
-            path { d: "M6 9l6 6 6-6" }
-        }
-    };
-
-    let arrow_up_svg = rsx! {
-        svg {
-            xmlns: "http://www.w3.org/2000/svg",
-            view_box: "0 0 24 24",
-            fill: "none",
-            stroke: "currentColor",
-            stroke_width: "2",
-            stroke_linecap: "round",
-            stroke_linejoin: "round",
-            class: "feather feather-chevron-up",
-            path { d: "M18 15l-6-6-6 6" }
-        }
-    };
 
     rsx! {
         {style_tag},
@@ -94,14 +71,15 @@ pub fn DropdownMenu(config_dropdown: DropdownConfig) -> Element {
         div {
             div { class: "dropdown",
                 button {
-                    class: "dropdown-toggle",
-                    style: "background-color: {config_dropdown.background_color.as_css_class()}; color: {config_dropdown.title_color.as_css_class()};",
+                    class: "dropdown-toggle", r#type: "button", aria_expanded: is_open(),
+                    style: "--freyr-menu-bg: {config_dropdown.background_color.as_css_class()}; --freyr-menu-text: {config_dropdown.title_color.as_css_class()};",
                     onclick: move |_| is_open.set(!is_open()),
                     "{config_dropdown.title}"
 
-                    match is_open() {
-                        true => arrow_up_svg,
-                        false => arrow_down_svg,
+                    Icon {
+                        name: if is_open() { IconName::ChevronUp } else { IconName::ChevronDown },
+                        size: 16,
+                        class: if is_open() { "feather feather-chevron-up" } else { "feather feather-chevron-down" },
                     }
                 }
 
@@ -111,19 +89,19 @@ pub fn DropdownMenu(config_dropdown: DropdownConfig) -> Element {
                             rsx! {
                                 div {
                                     class: "dropdown-content",
-                                    style: "background-color: {config_dropdown.background_color.as_css_class()}; color: {config_dropdown.labels_color.as_css_class()};",
+                                    style: "--freyr-menu-bg: {config_dropdown.background_color.as_css_class()}; --freyr-menu-text: {config_dropdown.labels_color.as_css_class()};",
                                     for item in config_dropdown.label {
                                         if let Some(url) = &item.url {
                                             Link {
                                                 class: "link",
-                                                to: url.clone(),
-                                                style: "color: {config_dropdown.labels_color.as_css_class()}; --custom_color: {config_dropdown.hover_color.as_css_class()};",
+                                                to: url.clone(), onclick: move |_| is_open.set(false),
+                                                style: "--freyr-menu-text: {config_dropdown.labels_color.as_css_class()}; --custom_color: {config_dropdown.hover_color.as_css_class()};",
                                                 "{item.label}"
                                             }
                                         } else {
                                             span {
                                                 class: "link",
-                                                style: "color: {config_dropdown.labels_color.as_css_class()};",
+                                                style: "--freyr-menu-text: {config_dropdown.labels_color.as_css_class()};",
                                                 "{item.label}"
                                             }
                                         }
@@ -141,35 +119,56 @@ pub fn DropdownMenu(config_dropdown: DropdownConfig) -> Element {
     }
 }
 
-/// Usage example of a dropdown that passes onclick events to its items like a dummy counter:
+/// Displays a button for each label and handler pair. Selecting an action closes the menu and
+/// calls the corresponding handler.
+///
+/// # Props
+///
+/// | Prop | Rust type | Required or default | Use |
+/// | --- | --- | --- | --- |
+/// | `config_dropdown` | `DropdownButtonConfig` | Required | Defines the trigger, action labels, matching click handlers and menu colors. |
+///
+/// **Fields of `DropdownButtonConfig`**
+///
+/// Supply every field in a Rust struct literal. For an optional field, pass `None` to use the behavior shown below.
+///
+/// | Field | Rust type | Required or default | Use |
+/// | --- | --- | --- | --- |
+/// | `title` | `String` | Required | Text on the menu trigger. |
+/// | `labels` | `Vec<String>` | Required | Visible action labels. |
+/// | `onclick` | `Vec<EventHandler<MouseEvent>>` | Required | One handler per label in matching order. |
+/// | `background_color` | `DropdownColorScheme` | Required | Background of the trigger and menu. |
+/// | `title_color` | `DropdownTitleColor` | Required | Trigger text color. |
+/// | `labels_color` | `DropdownLabelsColor` | Required | Menu item text color. |
+/// | `hover_color` | `DropdownHoverColor` | Required | Background color on item hover. |
+///
+/// # Example
+///
 /// ```rust
-///let mut counter = use_signal(|| 0);
+/// use dioxus::prelude::*;
+/// use freyr::prelude::*;
 ///
-///     let dropdown_items = vec!["Increment".to_string(), "Decrement".to_string()];
-///
-///     let increment = move |_| counter += 1;
-///     let decrement = move |_| counter -= 1;
-///
-///     let onclick_handlers: Vec<EventHandler<MouseEvent>> =
-///         vec![EventHandler::new(increment), EventHandler::new(decrement)];
-///
+/// #[component]
+/// fn CurrencyPicker() -> Element {
+///     let mut currency = use_signal(|| "EUR");
 ///     let config_dropdown = DropdownButtonConfig {
-///         title: "Counter".to_string(),
-///         labels: dropdown_items,
-///         onclick: onclick_handlers,
+///         title: "Currency".into(),
+///         labels: vec!["Euros".into(), "US dollars".into()],
+///         onclick: vec![
+///             EventHandler::new(move |_| currency.set("EUR")),
+///             EventHandler::new(move |_| currency.set("USD")),
+///         ],
 ///         background_color: DropdownColorScheme::Dark,
 ///         title_color: DropdownTitleColor::Light,
 ///         labels_color: DropdownLabelsColor::Light,
-///         hover_color: DropdownHoverColor::Custom("#03346E"),
+///         hover_color: DropdownHoverColor::Custom("#34515b"),
 ///     };
 ///
 ///     rsx! {
-///         div {
-///             class: "w-full flex justify-center items-center mt-20",
-///             DropdownMenuButton { config_dropdown }
-///             p { "Counter: {counter}"}
-///         }
+///         DropdownMenuButton { config_dropdown }
+///         output { "Prices shown in {currency}" }
 ///     }
+/// }
 /// ```
 #[component]
 pub fn DropdownMenuButton(config_dropdown: DropdownButtonConfig) -> Element {
@@ -179,33 +178,6 @@ pub fn DropdownMenuButton(config_dropdown: DropdownButtonConfig) -> Element {
         style { "{DROPDOWN_STYLES}" }
     };
 
-    let arrow_down_svg = rsx! {
-        svg {
-            xmlns: "http://www.w3.org/2000/svg",
-            view_box: "0 0 24 24",
-            fill: "none",
-            stroke: "currentColor",
-            stroke_width: "2",
-            stroke_linecap: "round",
-            stroke_linejoin: "round",
-            class: "feather feather-chevron-down",
-            path { d: "M6 9l6 6 6-6" }
-        }
-    };
-
-    let arrow_up_svg = rsx! {
-        svg {
-            xmlns: "http://www.w3.org/2000/svg",
-            view_box: "0 0 24 24",
-            fill: "none",
-            stroke: "currentColor",
-            stroke_width: "2",
-            stroke_linecap: "round",
-            stroke_linejoin: "round",
-            class: "feather feather-chevron-up",
-            path { d: "M18 15l-6-6-6 6" }
-        }
-    };
 
     rsx! {
         {style_tag},
@@ -217,16 +189,17 @@ pub fn DropdownMenuButton(config_dropdown: DropdownButtonConfig) -> Element {
             }
         div {
             div { class: "dropdown",
-                onclick: move |_| is_open.set(is_open()),
+
                 button {
-                    class: "dropdown-toggle",
-                    style: "background-color: {config_dropdown.background_color.as_css_class()}; color: {config_dropdown.title_color.as_css_class()};",
+                    class: "dropdown-toggle", r#type: "button", aria_expanded: is_open(),
+                    style: "--freyr-menu-bg: {config_dropdown.background_color.as_css_class()}; --freyr-menu-text: {config_dropdown.title_color.as_css_class()};",
                     onclick: move |_| is_open.set(!is_open()),
                     "{config_dropdown.title}"
 
-                    match is_open() {
-                        true => arrow_up_svg,
-                        false => arrow_down_svg,
+                    Icon {
+                        name: if is_open() { IconName::ChevronUp } else { IconName::ChevronDown },
+                        size: 16,
+                        class: if is_open() { "feather feather-chevron-up" } else { "feather feather-chevron-down" },
                     }
                 }
 
@@ -236,12 +209,12 @@ pub fn DropdownMenuButton(config_dropdown: DropdownButtonConfig) -> Element {
                             rsx! {
                                 div {
                                     class: "dropdown-content",
-                                    style: "background-color: {config_dropdown.background_color.as_css_class()}; color: {config_dropdown.labels_color.as_css_class()};",
+                                    style: "--freyr-menu-bg: {config_dropdown.background_color.as_css_class()}; --freyr-menu-text: {config_dropdown.labels_color.as_css_class()};",
                                     for (label , onclick_handler) in config_dropdown.labels.iter().zip(config_dropdown.onclick.iter()) {
                                         button {
-                                            onclick: onclick_handler.clone(),
+                                            r#type: "button", onclick: { let handler = *onclick_handler; move |event| { is_open.set(false); handler.call(event); } },
                                             class: "button-config",
-                                            style: "color: {config_dropdown.labels_color.as_css_class()}; --custom_color: {config_dropdown.hover_color.as_css_class()};",
+                                            style: "--freyr-menu-text: {config_dropdown.labels_color.as_css_class()}; --custom_color: {config_dropdown.hover_color.as_css_class()};",
                                             "{label}"
                                         }
                                     }

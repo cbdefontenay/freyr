@@ -1,66 +1,45 @@
-use crate::assets::accordion_styles::{ACCORDION_NEW_STYLES, ACCORDION_STYLES};
+use crate::assets::accordion_styles::ACCORDION_STYLES;
 use crate::enums::accordion_enums::{AccordionCustomProps, AccordionProps};
+use crate::svg::{Icon, IconName};
 use crate::AccordionLeftProps;
 use dioxus::prelude::*;
 
-/// Standard accordion usage example:
+/// Expands plain text when the header button is activated. `icon_color` defaults to light. Use
+/// `title_class`, `accordion_wrapper` and `accordion_content` to style its parts.
+///
+/// # Props
+///
+/// | Prop | Rust type | Required or default | Use |
+/// | --- | --- | --- | --- |
+/// | `title` | `String` | Required | Text on the toggle button. |
+/// | `accordion_text` | `String` | Required | First paragraph in the expanded panel. |
+/// | `optional_text` | `Option<String>` | `None` | Second paragraph below the main text. |
+/// | `icon_color` | `AccordionIconColor` | `Light` | Stroke color of the plus and minus icons. |
+/// | `class` | `Option<String>` | `accordion` | Replaces the default outer container class. |
+/// | `title_class` | `Option<String>` | `title-wrapper-default` | Replaces the default class on the title text. |
+/// | `accordion_wrapper` | `Option<String>` | `accordion-wrapper-default` | Replaces the default appearance class on the header button. |
+/// | `accordion_content` | `Option<String>` | `accordion-content-default open-default` | Replaces the default appearance classes on the expanded panel. |
+///
+/// # Example
+///
 /// ```rust
-///            Accordion {
-///                 title: title_one.clone(),
-///                 accordion_text: first_text.clone(),
-///                 optional_text: Some(String::from("Optional text displayed here. ignore me if you want!")),
-///                 icon_color: AccordionIconColor::Dark,
-///                 optional_text: Some("Optional text here".to_string()),
-///                 class: Some(String::from("w-96")),
-///                 title_class: Some(String::from("text-xl font-bold text-center")),
-///                 accordion_wrapper: Some(String::from("bg-orange-200 rounded-t-lg")),
-///                 accordion_content: Some(
-///                     String::from(
-///                         "rounded-b-lg bg-orange-100 w-full h-full text-orange-800 text-justify",
-///                     ),
-///                 ),
-///             }
+/// use dioxus::prelude::*;
+/// use freyr::prelude::*;
+///
+/// #[component]
+/// fn ShippingInfo() -> Element {
+///     rsx! {
+///         Accordion {
+///             title: "Shipping and returns",
+///             accordion_text: "Delivery takes two working days.",
+///             optional_text: "Return unworn items within 30 days.",
+///         }
+///     }
+/// }
 /// ```
-/// Of course every rust Option can be simply ignored if preferred.
 #[component]
 pub fn Accordion(props: AccordionProps) -> Element {
     let mut menu_open = use_signal(|| false);
-
-    let plus_svg = rsx! {
-        svg {
-            class: "icon",
-            xmlns: "http://www.w3.org/2000/svg",
-            fill: "none",
-            view_box: "0 0 24 24",
-            stroke_width: "2",
-            stroke: "{props.icon_color.as_css_class()}",
-            width: "24",
-            height: "24",
-            path {
-                stroke_linecap: "round",
-                stroke_linejoin: "round",
-                d: "M12 4v16m8-8H4",
-            }
-        }
-    };
-
-    let minus_svg = rsx! {
-        svg {
-            class: "icon",
-            xmlns: "http://www.w3.org/2000/svg",
-            fill: "none",
-            view_box: "0 0 24 24",
-            stroke_width: "2",
-            stroke: "{props.icon_color.as_css_class()}",
-            width: "24",
-            height: "24",
-            path {
-                stroke_linecap: "round",
-                stroke_linejoin: "round",
-                d: "M4 12h16",
-            }
-        }
-    };
 
     let accordion_class = props
         .class
@@ -83,28 +62,20 @@ pub fn Accordion(props: AccordionProps) -> Element {
         div {
             style { "{ACCORDION_STYLES}" }
             div { class: "{accordion_class}",
-                div { class: "{accordion_wrapper} accordion-wrapper",
-                    div { class: "{accordion_title_class}",
-                        h1 { class: "", "{props.title}" }
-                    }
-                    button {
-                        class: "accordion-button",
-                        onclick: move |_| menu_open.set(!menu_open()),
-                        match menu_open() {
-                            true => rsx! {
-                                div { class: "icon-wrapper", {minus_svg} }
-                            },
-                            false => rsx! {
-                                div { class: "icon-wrapper", {plus_svg} }
-                            },
-                        }
+                button {
+                    r#type: "button", class: "{accordion_wrapper} accordion-wrapper accordion-button",
+                    aria_expanded: menu_open(), onclick: move |_| menu_open.toggle(),
+                    span { class: "{accordion_title_class}", "{props.title}" }
+                    span { class: "icon-wrapper",
+                        Icon { name: if menu_open() { IconName::Minus } else { IconName::Plus },
+                            color: props.icon_color.as_css_class(), size: 16, class: "icon" }
                     }
                 }
                 match menu_open() {
                     true => rsx! {
                         div { class: "{accordion_content} accordion-content open",
                             p { {props.accordion_text} }
-                            p { {props.optional_text} }
+                            if let Some(extra) = props.optional_text { p { "{extra}" } }
                         }
                     },
                     false => rsx! {},
@@ -114,28 +85,38 @@ pub fn Accordion(props: AccordionProps) -> Element {
     }
 }
 
-/// Accordion Custom content example:
+/// Expands a Dioxus element supplied through `accordion_text`. The whole header toggles the
+/// content and exposes its expanded state.
+///
+/// # Props
+///
+/// | Prop | Rust type | Required or default | Use |
+/// | --- | --- | --- | --- |
+/// | `title` | `String` | Required | Text on the toggle button. |
+/// | `accordion_text` | `Element` | Required | Rich panel content supplied with `rsx!`. |
+/// | `icon_color` | `AccordionIconColor` | `Light` | Stroke color of the plus and minus icons. |
+/// | `class` | `Option<String>` | `accordion` | Replaces the default outer container class. |
+/// | `title_class` | `Option<String>` | `title-wrapper-default` | Replaces the default class on the title text. |
+/// | `accordion_wrapper` | `Option<String>` | `accordion-wrapper-default` | Replaces the default appearance class on the header button. |
+/// | `accordion_content` | `Option<String>` | `accordion-content-default open-default` | Replaces the default appearance classes on the expanded panel. |
+///
+/// # Example
+///
 /// ```rust
-/// AccordionCustom {
-///                 title: title_two,
-///                 accordion_text: rsx! {
-///                     h1 { "Here is a custom text" }
-///                     img {
-///                         class: "w-1/2 h-1/2 rounded-lg shadow-lg m-4",
-///                         src: "{IMAGE}",
-///                         alt: "image",
-///                     }
-///                 },
-///                 icon_color: AccordionIconColor::Light,
-///                 class: Some(String::from("w-96")),
-///                 title_class: Some(String::from("text-slate-100 text-xl font-bold text-center")),
-///                 accordion_wrapper: Some(String::from("bg-orange-200 rounded-t-lg")),
-///                 accordion_content: Some(
-///                     String::from(
-///                         "rounded-b-lg bg-orange-100 w-full h-full text-orange-800 text-justify",
-///                     ),
-///                 ),
-///             }
+/// use dioxus::prelude::*;
+/// use freyr::prelude::*;
+///
+/// #[component]
+/// fn CareInstructions() -> Element {
+///     rsx! {
+///         AccordionCustom {
+///             title: "Care instructions",
+///             accordion_text: rsx! {
+///                 ul { li { "Machine wash at 30°C." } li { "Dry flat." } }
+///             },
+///         }
+///     }
+/// }
 /// ```
 #[component]
 pub fn AccordionCustom(props: AccordionCustomProps) -> Element {
@@ -157,61 +138,17 @@ pub fn AccordionCustom(props: AccordionCustomProps) -> Element {
         .clone()
         .unwrap_or_else(|| String::from("accordion-content-default open-default"));
 
-    let plus_svg = rsx! {
-        svg {
-            class: "icon",
-            xmlns: "http://www.w3.org/2000/svg",
-            fill: "none",
-            view_box: "0 0 24 24",
-            stroke_width: "2",
-            stroke: props.icon_color.as_css_class(),
-            width: "24",
-            height: "24",
-            path {
-                stroke_linecap: "round",
-                stroke_linejoin: "round",
-                d: "M12 4v16m8-8H4",
-            }
-        }
-    };
-
-    let minus_svg = rsx! {
-        svg {
-            class: "icon",
-            xmlns: "http://www.w3.org/2000/svg",
-            fill: "none",
-            view_box: "0 0 24 24",
-            stroke_width: "2",
-            stroke: props.icon_color.as_css_class(),
-            width: "24",
-            height: "24",
-            path {
-                stroke_linecap: "round",
-                stroke_linejoin: "round",
-                d: "M4 12h16",
-            }
-        }
-    };
-
     rsx! {
         div {
             style { "{ACCORDION_STYLES}" }
             div { class: "{accordion_class}",
-                div { class: "{accordion_wrapper} accordion-wrapper",
-                    div { class: "{accordion_title_class}",
-                        h1 { "{props.title}" }
-                    }
-                    button {
-                        class: "accordion-button",
-                        onclick: move |_| menu_open.set(!menu_open()),
-                        match menu_open() {
-                            true => rsx! {
-                                div { class: "icon-wrapper", {minus_svg} }
-                            },
-                            false => rsx! {
-                                div { class: "icon-wrapper", {plus_svg} }
-                            },
-                        }
+                button {
+                    r#type: "button", class: "{accordion_wrapper} accordion-wrapper accordion-button",
+                    aria_expanded: menu_open(), onclick: move |_| menu_open.toggle(),
+                    span { class: "{accordion_title_class}", "{props.title}" }
+                    span { class: "icon-wrapper",
+                        Icon { name: if menu_open() { IconName::Minus } else { IconName::Plus },
+                            color: props.icon_color.as_css_class(), size: 16, class: "icon" }
                     }
                 }
                 match menu_open() {
@@ -225,21 +162,44 @@ pub fn AccordionCustom(props: AccordionCustomProps) -> Element {
     }
 }
 
-/// Accordion where the icon and title are placed on the left:
+/// Places a chevron before the title and accepts children as content. Set
+/// `accordion_open_max_height` to a CSS length to limit the open panel and scroll longer
+/// content.
+///
+/// # Props
+///
+/// | Prop | Rust type | Required or default | Use |
+/// | --- | --- | --- | --- |
+/// | `title` | `String` | Required | Text beside the chevron. |
+/// | `children` | `Element` | Required | Panel contents, written between the component braces. |
+/// | `icon_color` | `AccordionIconColor` | `Freyr` | Chevron stroke color. |
+/// | `accordion_width` | `Option<String>` | `700px` | Preferred CSS width, capped by the available space. |
+/// | `accordion_header_bg_color` | `Option<String>` | `#f2f7f6` | Header background color. |
+/// | `accordion_open_max_height` | `Option<String>` | `none` | Maximum open panel height. Longer content scrolls. |
+/// | `box_shadow` | `Option<String>` | `0 2px 6px #183b400a` | CSS shadow around the accordion. |
+/// | `border_radius` | `Option<String>` | `0.875rem` | Corner radius. |
+/// | `title_color` | `Option<String>` | `#183b40` | Header text color. |
+/// | `title_font_size` | `Option<String>` | `1rem` | Header font size. |
+/// | `title_font_weight` | `Option<String>` | `600` | Header font weight. |
+/// | `content_padding` | `Option<String>` | `1rem` | Padding inside the open panel. |
+///
+/// # Example
+///
 /// ```rust
-/// AccordionLeft {
-///     accordion_width: None,
-///     // You have to pass colors as you would in a normal CSS file
-///     accordion_header_bg_color: Some("#821e43".to_string()),
-///     title: "Custom Accordion".to_string(),
-///     title_color: Some(String::from("#ede9df")),
-///     icon_color: AccordionIconColor::Light,
-///     // Doesn't have to be "px", could also be "%", "em" or "rem" values for example
-///     accordion_open_max_height: Some("600px".to_string()),
-///     children: rsx! {
-///             div { class:"text-slate-100", "Custom content here" }
-///         },
-///  }
+/// use dioxus::prelude::*;
+/// use freyr::prelude::*;
+///
+/// #[component]
+/// fn Measurements() -> Element {
+///     rsx! {
+///         AccordionLeft {
+///             title: "Garment measurements",
+///             accordion_width: "32rem",
+///             accordion_open_max_height: "12rem",
+///             dl { dt { "Chest" } dd { "102 cm" } dt { "Sleeve" } dd { "64 cm" } }
+///         }
+///     }
+/// }
 /// ```
 #[component]
 pub fn AccordionLeft(props: AccordionLeftProps) -> Element {
@@ -247,7 +207,7 @@ pub fn AccordionLeft(props: AccordionLeftProps) -> Element {
 
     let custom_style = format!(
         r#"
-            :root {{
+
                 --accordion-width: {};
                 --header-background-color: {};
                 --accordion-open-max-height: {};
@@ -258,60 +218,40 @@ pub fn AccordionLeft(props: AccordionLeftProps) -> Element {
                 --title-font-weight: {};
                 --content-padding: {};
                 --icon-color: {};
-            }}
     "#,
         props.accordion_width.clone().unwrap_or("700px".into()),
         props
             .accordion_header_bg_color
             .clone()
-            .unwrap_or("#f0f9ff".into()),
+            .unwrap_or("#f2f7f6".into()),
         props
             .accordion_open_max_height
             .clone()
-            .unwrap_or("500px".into()),
-        props.box_shadow.clone().unwrap_or("".into()),
-        props.border_radius.clone().unwrap_or("10px".into()),
-        props.title_color.clone().unwrap_or("#000000".into()),
-        props.title_font_size.clone().unwrap_or("1.25rem".into()),
+            .unwrap_or("none".into()),
+        props
+            .box_shadow
+            .clone()
+            .unwrap_or("0 2px 6px #183b400a".into()),
+        props.border_radius.clone().unwrap_or("0.875rem".into()),
+        props.title_color.clone().unwrap_or("#183b40".into()),
+        props.title_font_size.clone().unwrap_or("1rem".into()),
         props.title_font_weight.clone().unwrap_or("600".into()),
         props.content_padding.clone().unwrap_or("1rem".into()),
         props.icon_color.as_css_class(),
     );
 
-    let chevron_svg = rsx! {
-        svg {
-            class: format_args!("accordion-left-icon {}", if is_open() { "open" } else { "" }),
-            xmlns: "http://www.w3.org/2000/svg",
-            fill: "none",
-            view_box: "0 0 24 24",
-            stroke_width: "2",
-            stroke: "var(--icon-color)",
-            width: "20",
-            height: "20",
-            path {
-                stroke_linecap: "round",
-                stroke_linejoin: "round",
-                d: "M9 5l7 7-7 7",
-            }
-        }
-    };
-
-    let style_tag = rsx! {
-        style { "{ACCORDION_NEW_STYLES}" }
-        style { "{custom_style}" }
-    };
-
     rsx! {
         div {
-            {style_tag}
-            div { class: "accordion-left",
-                div {
-                    class: "accordion-left-header",
+            style { "{ACCORDION_STYLES}" }
+            div { class: "accordion-left", style: custom_style,
+                button {
+                    class: "accordion-left-header", r#type: "button", aria_expanded: is_open(),
                     onclick: move |_| is_open.set(!is_open()),
-                    {chevron_svg}
-                    h2 { class: "accordion-left-title", "{props.title}" }
+                    Icon { name: IconName::ChevronRight, size: 20, color: "var(--icon-color)",
+                        class: if is_open() { "accordion-left-icon open" } else { "accordion-left-icon" } }
+                    span { class: "accordion-left-title", "{props.title}" }
                 }
-                div { class: format_args!("accordion-left-content {}", if is_open() { "open" } else { "" }),
+                div { hidden: !is_open(), class: format_args!("accordion-left-content {}", if is_open() { "open" } else { "" }),
                     {props.children}
                 }
             }

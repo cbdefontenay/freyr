@@ -1,29 +1,57 @@
-use crate::assets::navbar_dropdown_styles::NAVBAR_DROPDOWN_STYLES;
+use crate::svg::{Icon, IconName};
 use crate::assets::navbar_style::NAVBAR_STYLES;
 use crate::enums::navbar_enums::NavbarConfig;
 use crate::DropdownConfig;
 use crate::{DropdownButtonConfig, DropdownMenu, DropdownMenuButton, Orientation};
 use dioxus::prelude::*;
 
-/// You can configure background color, navigation items, and icon colors.
+/// Displays configured links and an optional text header inside a Dioxus router. All navbar
+/// variants switch to a menu button when their container is 38rem wide or narrower.
 ///
-/// # Examples
+/// # Props
+///
+/// | Prop | Rust type | Required or default | Use |
+/// | --- | --- | --- | --- |
+/// | `navbar_config` | `NavbarConfig` | Required | Sets the header, navigation links, alignment and colors. |
+///
+/// **Fields of `NavbarConfig`**
+///
+/// Supply every field in a Rust struct literal. For an optional field, pass `None` to use the behavior shown below.
+///
+/// | Field | Rust type | Required or default | Use |
+/// | --- | --- | --- | --- |
+/// | `nav_header` | `Option<String>` | `None hides header` | Brand text linked to the home page. |
+/// | `header_color` | `HeaderColor` | Required | Brand text color. |
+/// | `nav_items` | `Vec<String>` | Required | Link labels in display order. |
+/// | `nav_links` | `Vec<String>` | Required | Destinations paired with labels by index. Supply one per label. |
+/// | `orientation` | `Option<Orientation>` | `Right when None` | Alignment of the navigation links. |
+/// | `background_color` | `ColorScheme` | Required | Navigation bar background. |
+/// | `nav_item_color` | `NavItemsColor` | Required | Link text color. |
+/// | `icon_color` | `IconColor` | Required | Color of the mobile menu and close icons. |
+///
+/// # Example
 ///
 /// ```rust
-/// let navbar_config = NavbarConfig {
-///     background_color: ColorScheme::Freyr,
-///     nav_header: Some(String::from("Freyr")),
-///     orientation: Some(Orientation::Center),
-///     header_color: HeaderColor::Light,
-///     nav_items: vec!["Home".to_string(), "About".to_string(), "Contact".to_string()],
-///     nav_links: vec!["/".to_string(), "/about".to_string(), "/contact".to_string()],
-///     nav_item_color: NavItemsColor::Light,
-///     icon_color: IconColor::White,
-/// };
+/// use dioxus::prelude::*;
+/// use freyr::prelude::*;
 ///
-/// rsx! {
-///     Navbar { navbar_config }
-/// };
+/// #[component]
+/// fn StoreNavigation() -> Element {
+///     let navbar_config = NavbarConfig {
+///         nav_header: Some("Studio".into()),
+///         nav_items: vec!["Catalog".into(), "Shipping".into()],
+///         nav_links: vec!["/".into(), "/shipping".into()],
+///         orientation: Some(Orientation::Right),
+///         background_color: ColorScheme::Dark,
+///         header_color: HeaderColor::Light,
+///         nav_item_color: NavItemsColor::Light,
+///         icon_color: IconColor::White,
+///     };
+///
+///     rsx! {
+///         Navbar { navbar_config }
+///     }
+/// }
 /// ```
 #[component]
 pub fn Navbar(navbar_config: NavbarConfig) -> Element {
@@ -39,12 +67,12 @@ pub fn Navbar(navbar_config: NavbarConfig) -> Element {
     };
 
     rsx! {
-        div {
+        div { class: "freyr-navigation",
             style { "{NAVBAR_STYLES}" }
 
             nav {
                 class: "navbar",
-                style: "background-color: {navbar_config.background_color.as_css_class()};",
+                style: "--freyr-nav-bg: {navbar_config.background_color.as_css_class()};",
 
                 div { class: "nav-div",
 
@@ -53,7 +81,7 @@ pub fn Navbar(navbar_config: NavbarConfig) -> Element {
                             Some(header) => rsx! {
                                 div {
                                     class: "nav-header-wrapper",
-                                    style: "color: {navbar_config.header_color.as_css_class()};",
+                                    style: "--freyr-nav-text: {navbar_config.header_color.as_css_class()};",
                                     Link { to: "/", "{header}" }
                                 }
                             },
@@ -66,42 +94,12 @@ pub fn Navbar(navbar_config: NavbarConfig) -> Element {
                     }
 
                     button {
-                        class: "hamburger",
+                        class: "hamburger", r#type: "button", aria_label: "Menu", aria_expanded: menu_open(),
                         onclick: move |_| menu_open.set(!menu_open()),
 
-                        match menu_open() {
-                            true => {
-                                rsx! {
-                                    svg {
-                                        xmlns: "http://www.w3.org/2000/svg",
-                                        width: "32",
-                                        height: "32",
-                                        view_box: "0 0 24 24",
-                                        fill: "none",
-                                        stroke: "{navbar_config.icon_color.as_css_class()}",
-                                        stroke_width: "2",
-                                        stroke_linecap: "round",
-                                        stroke_linejoin: "round",
-                                        path { d: "M18 6L6 18M6 6L18 18" }
-                                    }
-                                }
-                            }
-                            false => {
-                                rsx! {
-                                    svg {
-                                        xmlns: "http://www.w3.org/2000/svg",
-                                        width: "32",
-                                        height: "32",
-                                        view_box: "0 0 24 24",
-                                        fill: "none",
-                                        stroke: "{navbar_config.icon_color.as_css_class()}",
-                                        stroke_width: "2",
-                                        stroke_linecap: "round",
-                                        stroke_linejoin: "round",
-                                        path { d: "M4 6h16M4 12h16M4 18h16" }
-                                    }
-                                }
-                            }
+                        Icon {
+                            name: if menu_open() { IconName::Close } else { IconName::Menu },
+                            size: 32, color: navbar_config.icon_color.as_css_class(),
                         }
                     }
                 }
@@ -111,14 +109,14 @@ pub fn Navbar(navbar_config: NavbarConfig) -> Element {
                         true => "menu open",
                         false => "menu",
                     },
-                    style: "background-color: {navbar_config.background_color.as_css_class()};",
+                    style: "--freyr-nav-bg: {navbar_config.background_color.as_css_class()};",
 
                     div { class: "{orientation_class}",
                         for (item , link) in navbar_config.nav_items.iter().zip(navbar_config.nav_links.iter()) {
                             Link {
                                 class: "menu-item",
                                 to: "{link}",
-                                style: "color: {navbar_config.nav_item_color.as_css_class()};",
+                                style: "--freyr-nav-text: {navbar_config.nav_item_color.as_css_class()};",
                                 onclick: move |_| menu_open.set(false),
                                 "{item}"
                             }
@@ -130,61 +128,79 @@ pub fn Navbar(navbar_config: NavbarConfig) -> Element {
     }
 }
 
-/// Navbar with a Dropdown menu implementation example:
+/// Adds a dropdown with links and text labels to [`crate::Navbar`]. Supply a `DropdownConfig`
+/// for the menu.
+///
+/// # Props
+///
+/// | Prop | Rust type | Required or default | Use |
+/// | --- | --- | --- | --- |
+/// | `navbar_config` | `NavbarConfig` | Required | Sets the header, navigation links, alignment and colors. |
+/// | `config_dropdown` | `DropdownConfig` | Required | Defines the menu trigger, items with optional links, and menu colors. |
+///
+/// **Fields of `NavbarConfig`**
+///
+/// Supply every field in a Rust struct literal. For an optional field, pass `None` to use the behavior shown below.
+///
+/// | Field | Rust type | Required or default | Use |
+/// | --- | --- | --- | --- |
+/// | `nav_header` | `Option<String>` | `None hides header` | Brand text linked to the home page. |
+/// | `header_color` | `HeaderColor` | Required | Brand text color. |
+/// | `nav_items` | `Vec<String>` | Required | Link labels in display order. |
+/// | `nav_links` | `Vec<String>` | Required | Destinations paired with labels by index. Supply one per label. |
+/// | `orientation` | `Option<Orientation>` | `Right when None` | Alignment of the navigation links. |
+/// | `background_color` | `ColorScheme` | Required | Navigation bar background. |
+/// | `nav_item_color` | `NavItemsColor` | Required | Link text color. |
+/// | `icon_color` | `IconColor` | Required | Color of the mobile menu and close icons. |
+///
+/// **Fields of `DropdownConfig`**
+///
+/// Supply every field in a Rust struct literal. For an optional field, pass `None` to use the behavior shown below.
+///
+/// | Field | Rust type | Required or default | Use |
+/// | --- | --- | --- | --- |
+/// | `title` | `String` | Required | Text on the menu trigger. |
+/// | `label` | `Vec<DropdownItem>` | Required | Each item has a `label` and an optional `url`. Use `None` for plain text. |
+/// | `background_color` | `DropdownColorScheme` | Required | Background of the trigger and menu. |
+/// | `title_color` | `DropdownTitleColor` | Required | Trigger text color. |
+/// | `labels_color` | `DropdownLabelsColor` | Required | Menu item text color. |
+/// | `hover_color` | `DropdownHoverColor` | Required | Background color on item hover. |
+///
+/// # Example
+///
 /// ```rust
+/// use dioxus::prelude::*;
+/// use freyr::prelude::*;
+///
 /// #[component]
-/// pub fn Navigation() -> Element {
+/// fn StoreNavigation() -> Element {
 ///     let navbar_config = NavbarConfig {
-///         background_color: ColorScheme::Freyr,
-///         nav_header: Some(String::from("Freyr")),
-///         orientation: Some(Orientation::Center),
+///         nav_header: Some("Studio".into()),
+///         nav_items: vec!["Catalog".into(), "Shipping".into()],
+///         nav_links: vec!["/".into(), "/shipping".into()],
+///         orientation: Some(Orientation::Right),
+///         background_color: ColorScheme::Dark,
 ///         header_color: HeaderColor::Light,
-///         nav_items: vec![
-///             "Home".to_string(),
-///             "About".to_string(),
-///             "Contact".to_string(),
-///         ],
-///         nav_links: vec![
-///             "/".to_string(),
-///             "/about".to_string(),
-///             "/contact".to_string(),
-///         ],
 ///         nav_item_color: NavItemsColor::Light,
 ///         icon_color: IconColor::White,
 ///     };
-///
-///     let dropdown_items = vec![
-///         DropdownItem {
-///             label: "Home".to_string(),
-///             url: Some("/".to_string()),
-///         },
-///         DropdownItem {
-///             label: "About".to_string(),
-///             url: Some("/about".to_string()),
-///         },
-///         DropdownItem::without_url("A Label without route"),
-///         DropdownItem {
-///             label: "Contact".to_string(),
-///             url: None,
-///         },
-///     ];
-///
 ///     let config_dropdown = DropdownConfig {
-///         title: "My dropdown".to_string(),
-///         label: dropdown_items,
+///         title: "Customer service".into(),
+///         label: vec![
+///             DropdownItem::new("Shipping", Some("/shipping".into())),
+///             DropdownItem::without_url("Weekdays, 9 am to 5 pm"),
+///         ],
 ///         background_color: DropdownColorScheme::Dark,
 ///         title_color: DropdownTitleColor::Light,
 ///         labels_color: DropdownLabelsColor::Light,
-///         hover_color: DropdownHoverColor::Custom("#47453e"),
+///         hover_color: DropdownHoverColor::Custom("#34515b"),
 ///     };
 ///
 ///     rsx! {
-///         NavbarDropdown { navbar_config, config_dropdown },
-///         Outlet::<Route> {}
+///         NavbarDropdown { navbar_config, config_dropdown }
 ///     }
 /// }
 /// ```
-
 #[component]
 pub fn NavbarDropdown(navbar_config: NavbarConfig, config_dropdown: DropdownConfig) -> Element {
     let mut menu_open = use_signal(|| false);
@@ -207,12 +223,12 @@ pub fn NavbarDropdown(navbar_config: NavbarConfig, config_dropdown: DropdownConf
     };
 
     rsx! {
-        div {
-            style { "{NAVBAR_DROPDOWN_STYLES}" }
+        div { class: "freyr-navigation",
+            style { "{NAVBAR_STYLES}" }
 
             nav {
                 class: "{navbar_class}",
-                style: "background-color: {navbar_config.background_color.as_css_class()};",
+                style: "--freyr-nav-bg: {navbar_config.background_color.as_css_class()};",
                 div { class: "nav-div",
 
                     div { class: "",
@@ -220,7 +236,7 @@ pub fn NavbarDropdown(navbar_config: NavbarConfig, config_dropdown: DropdownConf
                             Some(header) => rsx! {
                                 div {
                                     class: "nav-header-wrapper",
-                                    style: "color: {navbar_config.header_color.as_css_class()};",
+                                    style: "--freyr-nav-text: {navbar_config.header_color.as_css_class()};",
                                     Link { to: "/", "{header}" }
                                 }
                             },
@@ -233,42 +249,12 @@ pub fn NavbarDropdown(navbar_config: NavbarConfig, config_dropdown: DropdownConf
                     }
 
                     button {
-                        class: "hamburger",
+                        class: "hamburger", r#type: "button", aria_label: "Menu", aria_expanded: menu_open(),
                         onclick: move |_| menu_open.set(!menu_open()),
 
-                        match menu_open() {
-                            true => {
-                                rsx! {
-                                    svg {
-                                        xmlns: "http://www.w3.org/2000/svg",
-                                        width: "32",
-                                        height: "32",
-                                        view_box: "0 0 24 24",
-                                        fill: "none",
-                                        stroke: "{navbar_config.icon_color.as_css_class()}",
-                                        stroke_width: "2",
-                                        stroke_linecap: "round",
-                                        stroke_linejoin: "round",
-                                        path { d: "M18 6L6 18M6 6L18 18" }
-                                    }
-                                }
-                            }
-                            false => {
-                                rsx! {
-                                    svg {
-                                        xmlns: "http://www.w3.org/2000/svg",
-                                        width: "32",
-                                        height: "32",
-                                        view_box: "0 0 24 24",
-                                        fill: "none",
-                                        stroke: "{navbar_config.icon_color.as_css_class()}",
-                                        stroke_width: "2",
-                                        stroke_linecap: "round",
-                                        stroke_linejoin: "round",
-                                        path { d: "M4 6h16M4 12h16M4 18h16" }
-                                    }
-                                }
-                            }
+                        Icon {
+                            name: if menu_open() { IconName::Close } else { IconName::Menu },
+                            size: 32, color: navbar_config.icon_color.as_css_class(),
                         }
                     }
                 }
@@ -278,14 +264,14 @@ pub fn NavbarDropdown(navbar_config: NavbarConfig, config_dropdown: DropdownConf
                         true => "menu open",
                         false => "menu",
                     },
-                    style: "background-color: {navbar_config.background_color.as_css_class()};",
+                    style: "--freyr-nav-bg: {navbar_config.background_color.as_css_class()};",
 
                     div { class: "{orientation_class}",
                         for (item , link) in navbar_config.nav_items.iter().zip(navbar_config.nav_links.iter()) {
                             Link {
                                 class: "menu-item",
                                 to: "{link}",
-                                style: "color: {navbar_config.nav_item_color.as_css_class()};",
+                                style: "--freyr-nav-text: {navbar_config.nav_item_color.as_css_class()};",
                                 onclick: move |_| menu_open.set(false),
                                 "{item}"
                             }
@@ -300,56 +286,80 @@ pub fn NavbarDropdown(navbar_config: NavbarConfig, config_dropdown: DropdownConf
     }
 }
 
-/// Example use of the navbar with a **dropdown menu** that allows you to pass onclick events.
-/// This example introduces the use of _dioxus-i18n_ for internationalization.
+/// Adds a dropdown of actions to [`crate::Navbar`]. Each label is paired with the handler at
+/// the same index.
+///
+/// # Props
+///
+/// | Prop | Rust type | Required or default | Use |
+/// | --- | --- | --- | --- |
+/// | `navbar_config` | `NavbarConfig` | Required | Sets the header, navigation links, alignment and colors. |
+/// | `config_dropdown` | `DropdownButtonConfig` | Required | Defines the trigger, action labels, matching click handlers and menu colors. |
+///
+/// **Fields of `NavbarConfig`**
+///
+/// Supply every field in a Rust struct literal. For an optional field, pass `None` to use the behavior shown below.
+///
+/// | Field | Rust type | Required or default | Use |
+/// | --- | --- | --- | --- |
+/// | `nav_header` | `Option<String>` | `None hides header` | Brand text linked to the home page. |
+/// | `header_color` | `HeaderColor` | Required | Brand text color. |
+/// | `nav_items` | `Vec<String>` | Required | Link labels in display order. |
+/// | `nav_links` | `Vec<String>` | Required | Destinations paired with labels by index. Supply one per label. |
+/// | `orientation` | `Option<Orientation>` | `Right when None` | Alignment of the navigation links. |
+/// | `background_color` | `ColorScheme` | Required | Navigation bar background. |
+/// | `nav_item_color` | `NavItemsColor` | Required | Link text color. |
+/// | `icon_color` | `IconColor` | Required | Color of the mobile menu and close icons. |
+///
+/// **Fields of `DropdownButtonConfig`**
+///
+/// Supply every field in a Rust struct literal. For an optional field, pass `None` to use the behavior shown below.
+///
+/// | Field | Rust type | Required or default | Use |
+/// | --- | --- | --- | --- |
+/// | `title` | `String` | Required | Text on the menu trigger. |
+/// | `labels` | `Vec<String>` | Required | Visible action labels. |
+/// | `onclick` | `Vec<EventHandler<MouseEvent>>` | Required | One handler per label in matching order. |
+/// | `background_color` | `DropdownColorScheme` | Required | Background of the trigger and menu. |
+/// | `title_color` | `DropdownTitleColor` | Required | Trigger text color. |
+/// | `labels_color` | `DropdownLabelsColor` | Required | Menu item text color. |
+/// | `hover_color` | `DropdownHoverColor` | Required | Background color on item hover. |
+///
+/// # Example
+///
 /// ```rust
+/// use dioxus::prelude::*;
+/// use freyr::prelude::*;
+///
 /// #[component]
-/// pub fn Navigation() -> Element {
-///     let mut i18n = i18n();
-///
-///     let change_to_english = move |_| i18n.set_language(langid!("en-US"));
-///     let change_to_french = move |_| i18n.set_language(langid!("fr-FR"));
-///
-///     let dropdown_items = vec!["English".to_string(), "Français".to_string()];
-///
-///     let onclick_handlers: Vec<EventHandler<MouseEvent>> = vec![
-///         EventHandler::new(change_to_english),
-///         EventHandler::new(change_to_french),
-///     ];
-///
-///     let config_dropdown = DropdownButtonConfig {
-///         title: t!("languages"),
-///         labels: dropdown_items,
-///         onclick: onclick_handlers,
-///         background_color: DropdownColorScheme::Dark,
-///         title_color: DropdownTitleColor::Light,
-///         labels_color: DropdownLabelsColor::Light,
-///         hover_color: DropdownHoverColor::Custom("#03346E"),
-///     };
-///
+/// fn StoreNavigation() -> Element {
 ///     let navbar_config = NavbarConfig {
-///         background_color: ColorScheme::Freyr,
-///         nav_header: Some(String::from("Freyr")),
-///         orientation: Some(Orientation::Center),
+///         nav_header: Some("Studio".into()),
+///         nav_items: vec!["Catalog".into(), "Shipping".into()],
+///         nav_links: vec!["/".into(), "/shipping".into()],
+///         orientation: Some(Orientation::Right),
+///         background_color: ColorScheme::Dark,
 ///         header_color: HeaderColor::Light,
-///         nav_items: vec![
-///             "Home".to_string(),
-///             t!("about"),
-///             "Contact".to_string(),
-///         ],
-///         nav_links: vec![
-///             "/".to_string(),
-///             "/about".to_string(),
-///             "/contact".to_string(),
-///         ],
 ///         nav_item_color: NavItemsColor::Light,
 ///         icon_color: IconColor::White,
 ///     };
-///
+///     let mut currency = use_signal(|| "EUR");
+///     let config_dropdown = DropdownButtonConfig {
+///         title: "Currency".into(),
+///         labels: vec!["Euros".into(), "US dollars".into()],
+///         onclick: vec![
+///             EventHandler::new(move |_| currency.set("EUR")),
+///             EventHandler::new(move |_| currency.set("USD")),
+///         ],
+///         background_color: DropdownColorScheme::Dark,
+///         title_color: DropdownTitleColor::Light,
+///         labels_color: DropdownLabelsColor::Light,
+///         hover_color: DropdownHoverColor::Custom("#34515b"),
+///     };
 ///
 ///     rsx! {
 ///         NavbarDropdownButtons { navbar_config, config_dropdown }
-///         Outlet::<Route> {}
+///         output { "Prices shown in {currency}" }
 ///     }
 /// }
 /// ```
@@ -371,12 +381,12 @@ pub fn NavbarDropdownButtons(
     };
 
     rsx! {
-        div {
-            style { "{NAVBAR_DROPDOWN_STYLES}" }
+        div { class: "freyr-navigation",
+            style { "{NAVBAR_STYLES}" }
 
             nav {
                 class: "navbar",
-                style: "background-color: {navbar_config.background_color.as_css_class()};",
+                style: "--freyr-nav-bg: {navbar_config.background_color.as_css_class()};",
 
                 div { class: "nav-div",
                     div { class: "",
@@ -384,7 +394,7 @@ pub fn NavbarDropdownButtons(
                             Some(header) => rsx! {
                                 div {
                                     class: "nav-header-wrapper",
-                                    style: "color: {navbar_config.header_color.as_css_class()};",
+                                    style: "--freyr-nav-text: {navbar_config.header_color.as_css_class()};",
                                     Link { to: "/", "{header}" }
                                 }
                             },
@@ -396,42 +406,12 @@ pub fn NavbarDropdownButtons(
                         }
                     }
                     button {
-                        class: "hamburger",
+                        class: "hamburger", r#type: "button", aria_label: "Menu", aria_expanded: menu_open(),
                         onclick: move |_| menu_open.set(!menu_open()),
 
-                        match menu_open() {
-                            true => {
-                                rsx! {
-                                    svg {
-                                        xmlns: "http://www.w3.org/2000/svg",
-                                        width: "32",
-                                        height: "32",
-                                        view_box: "0 0 24 24",
-                                        fill: "none",
-                                        stroke: "{navbar_config.icon_color.as_css_class()}",
-                                        stroke_width: "2",
-                                        stroke_linecap: "round",
-                                        stroke_linejoin: "round",
-                                        path { d: "M18 6L6 18M6 6L18 18" }
-                                    }
-                                }
-                            }
-                            false => {
-                                rsx! {
-                                    svg {
-                                        xmlns: "http://www.w3.org/2000/svg",
-                                        width: "32",
-                                        height: "32",
-                                        view_box: "0 0 24 24",
-                                        fill: "none",
-                                        stroke: "{navbar_config.icon_color.as_css_class()}",
-                                        stroke_width: "2",
-                                        stroke_linecap: "round",
-                                        stroke_linejoin: "round",
-                                        path { d: "M4 6h16M4 12h16M4 18h16" }
-                                    }
-                                }
-                            }
+                        Icon {
+                            name: if menu_open() { IconName::Close } else { IconName::Menu },
+                            size: 32, color: navbar_config.icon_color.as_css_class(),
                         }
                     }
                 }
@@ -441,14 +421,14 @@ pub fn NavbarDropdownButtons(
                         true => "menu open",
                         false => "menu",
                     },
-                    style: "background-color: {navbar_config.background_color.as_css_class()};",
+                    style: "--freyr-nav-bg: {navbar_config.background_color.as_css_class()};",
 
                     div { class: "{orientation_class}",
                         for (item , link) in navbar_config.nav_items.iter().zip(navbar_config.nav_links.iter()) {
                             Link {
                                 class: "menu-item",
                                 to: "{link}",
-                                style: "color: {navbar_config.nav_item_color.as_css_class()};",
+                                style: "--freyr-nav-text: {navbar_config.nav_item_color.as_css_class()};",
                                 onclick: move |_| menu_open.set(false),
                                 "{item}"
                             }

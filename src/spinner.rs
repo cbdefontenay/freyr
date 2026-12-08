@@ -1,18 +1,42 @@
+use crate::svg::SpinnerGlyph;
 use dioxus::prelude::*;
 use crate::enums::spinner_enums::SpinnerProps;
 use crate::assets::spinner_styles::SPINNER_STYLES;
 
-/// Usage example:
+/// Displays a 24 × 24 pixel loading indicator by default. Set `duration_ms` to the time for
+/// one turn (default 1000 ms, zero for a static indicator). Reduced motion multiplies the
+/// duration by four. Set `spinner_color` and `spinner_bg_color` to change the arc
+/// and track.
+///
+/// # Props
+///
+/// | Prop | Rust type | Required or default | Use |
+/// | --- | --- | --- | --- |
+/// | `duration_ms` | `u32` | `1000` | Milliseconds per turn. Zero gives a static indicator. Reduced motion multiplies the duration by four. |
+/// | `width` | `Option<String>` | `24px` | Width of the SVG, for example `1.5rem`. |
+/// | `height` | `Option<String>` | `24px` | Height of the SVG. |
+/// | `spinner_color` | `Option<String>` | `#3795BD` | Color of the rotating arc. |
+/// | `spinner_bg_color` | `Option<String>` | `#b4c8d1` | Color of the circular track. |
+///
+/// # Example
+///
 /// ```rust
-/// rsx! {
-///     div {
-///         Spinner {
-///             height: "90".to_string(),
-///             width: "90".to_string(),
-///             spinner_color: Some("#000".to_string()),
-///             spinner_bg_color: None }
+/// use dioxus::prelude::*;
+/// use freyr::prelude::*;
+///
+/// #[component]
+/// fn StockStatus(stock: Option<u32>) -> Element {
+///     rsx! {
+///         div { role: "status",
+///             if let Some(quantity) = stock {
+///                 "{quantity} jackets available"
+///             } else {
+///                 Spinner { duration_ms: 500, width: "1.5rem", height: "1.5rem", spinner_color: "#23576b" }
+///                 "Checking availability…"
+///             }
+///         }
 ///     }
-// }
+/// }
 /// ```
 #[component]
 pub fn Spinner(props: SpinnerProps) -> Element {
@@ -25,29 +49,8 @@ pub fn Spinner(props: SpinnerProps) -> Element {
     rsx! {
         style { "{SPINNER_STYLES}" }
 
-        div {
-            svg {
-                class: "custom-spinner",
-                fill: "none",
-                view_box: "0 0 64 64",
-                xmlns: "http://www.w3.org/2000/svg",
-                height: "{height}",
-                width: "{width}",
-                path {
-                    stroke_width: "5",
-                    stroke_linejoin: "round",
-                    d: "M32 3C35.8083 3 39.5794 3.75011 43.0978 5.20749C46.6163 6.66488 49.8132 8.80101 52.5061 11.4939C55.199 14.1868 57.3351 17.3837 58.7925 20.9022C60.2499 24.4206 61 28.1917 61 32C61 35.8083 60.2499 39.5794 58.7925 43.0978C57.3351 46.6163 55.199 49.8132 52.5061 52.5061C49.8132 55.199 46.6163 57.3351 43.0978 58.7925C39.5794 60.2499 35.8083 61 32 61C28.1917 61 24.4206 60.2499 20.9022 58.7925C17.3837 57.3351 14.1868 55.199 11.4939 52.5061C8.801 49.8132 6.66487 46.6163 5.20749 43.0978C3.7501 39.5794 3 35.8083 3 32C3 28.1917 3.75011 24.4206 5.2075 20.9022C6.66489 17.3837 8.80101 14.1868 11.4939 11.4939C14.1868 8.80099 17.3838 6.66487 20.9022 5.20749C24.4206 3.7501 28.1917 3 32 3L32 3Z",
-                    stroke_linecap: "round",
-                    stroke: "{spinner_bg_color}",
-                }
-                path {
-                    d: "M32 3C36.5778 3 41.0906 4.08374 45.1692 6.16256C49.2477 8.24138 52.7762 11.2562 55.466 14.9605C58.1558 18.6647 59.9304 22.9531 60.6448 27.4748C61.3591 31.9965 60.9928 36.6232 59.5759 40.9762",
-                    stroke_width: "5",
-                    stroke_linecap: "round",
-                    stroke_linejoin: "round",
-                    stroke: "{spinner_color}",
-                }
-            }
+        div { role: "img", aria_label: "Loading", style: "--freyr-spinner-duration: {props.duration_ms}ms",
+            SpinnerGlyph { width, height, color: spinner_color, track: spinner_bg_color, class: "custom-spinner" }
         }
     }
 }

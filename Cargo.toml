@@ -1,7 +1,7 @@
 [package]
 name = "freyr"
 authors = ["Cyprien"]
-version = "0.2.9"
+version = "0.2.10"
 edition = "2021"
 description = "A UI component library for Dioxus web."
 license = "MIT"
@@ -11,8 +11,10 @@ homepage = "https://freyr-doc.onrender.com/"
 keywords = ["Dioxus", "Web", "UI", "component"]
 
 [dependencies]
-dioxus = { version = "0.8.0-alpha.0", features = ["web", "router"] }
-serde_json = "1.0.150"
+dioxus = { version = "0.8.0-alpha.4", features = ["web", "router"] }
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+gloo-timers = { version = "0.4", features = ["futures"] }
 
 [features]
 default = ["web"]

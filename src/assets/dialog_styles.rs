@@ -1,4 +1,5 @@
 pub const DIALOG_STYLES: &str = r#"
+@layer base {
 .dialog-overlay {
     position: fixed;
     inset: 0;
@@ -14,7 +15,7 @@ pub const DIALOG_STYLES: &str = r#"
     background-color: white;
     border-radius: 0.5rem;
     box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
-    max-width: 28rem;
+    color:#182d38; box-sizing:border-box; max-height:90dvh; overflow:auto; max-width: 28rem;
     width: 100%;
     padding: 1.5rem;
     position: relative;
@@ -62,5 +63,6 @@ pub const DIALOG_STYLES: &str = r#"
 }
 .dialog-close-button:hover {
     background-color: #4338CA; /* Tailwind indigo-700 */
+}
 }
 "#;

@@ -1,11 +1,12 @@
 pub const DROPDOWN_STYLES: &str = r#"
+@layer base {
     .dropdown {
         position: relative;
         display: inline-block;
     }
 
 .dropdown-toggle {
-    color: white;
+    background:var(--freyr-menu-bg); color:var(--freyr-menu-text);
     padding: 7px 9px;
     border: none;
     cursor: pointer;
@@ -23,16 +24,16 @@ pub const DROPDOWN_STYLES: &str = r#"
 }
 
     .dropdown-content {
-        position: absolute;
+        background:var(--freyr-menu-bg); color:var(--freyr-menu-text); position: absolute;
         box-shadow: 0px 10px 20px rgba(0, 0, 0, 0.1);
         z-index: 1;
         border-radius: 8px;
         padding: 8px 0;
-        width: max-content;
+        width:max-content; max-width:min(20rem,90vw); overflow-wrap:anywhere;
     }
 
-    .link {
-        padding: 10px 13px;
+    .dropdown .link {
+        color:var(--freyr-menu-text); padding: 10px 13px;
         text-decoration: none;
         display: block;
         transition: background-color 0.3s ease, color 0.3s ease;
@@ -42,8 +43,9 @@ pub const DROPDOWN_STYLES: &str = r#"
             }
     }
 
-    .button-config {
-        padding: 10px 13px;
+    .dropdown .button-config {
+        color:var(--freyr-menu-text); padding: 10px 13px;
+        width:100%; text-align:start; border:0; background:transparent; font:inherit;
         display: block;
         cursor: pointer;
         transition: background-color 0.3s ease, color 0.3s ease;
@@ -77,11 +79,11 @@ pub const DROPDOWN_STYLES: &str = r#"
             padding: 0;
         }
 
-        .link {
+        .dropdown .link {
             padding: 10px 12px;
         }
 
-        .button-config {
+        .dropdown .button-config {
             padding: 10px 12px;
         }
 
@@ -89,4 +91,5 @@ pub const DROPDOWN_STYLES: &str = r#"
             margin-left: 10px;
         }
     }
+}
 "#;

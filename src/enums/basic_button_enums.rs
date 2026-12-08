@@ -32,6 +32,7 @@ pub struct ButtonUrl {
 
 #[derive(Props, PartialEq, Clone)]
 pub struct ButtonProps {
+    #[props(default = ButtonColor::Freyr)]
     pub color: ButtonColor,
     pub label: String,
     pub onclick: EventHandler<MouseEvent>,

@@ -42,6 +42,7 @@ pub struct AccordionProps {
     pub title: String,
     pub accordion_text: String,
     pub optional_text: Option<String>,
+    #[props(default = AccordionIconColor::Light)]
     pub icon_color: AccordionIconColor,
     pub class: Option<String>,
     pub title_class: Option<String>,
@@ -53,6 +54,7 @@ pub struct AccordionProps {
 pub struct AccordionCustomProps {
     pub title: String,
     pub accordion_text: Element,
+    #[props(default = AccordionIconColor::Light)]
     pub icon_color: AccordionIconColor,
     pub class: Option<String>,
     pub title_class: Option<String>,
@@ -60,7 +62,7 @@ pub struct AccordionCustomProps {
     pub accordion_content: Option<String>,
 }
 
-/// The "title", "icon_color", and "children" properties are mandatory, but all the other ones are optional propreties.
+/// Title and children are required. The chevron defaults to the Freyr color.
 #[derive(Props, PartialEq, Clone)]
 pub struct AccordionLeftProps {
     pub accordion_width: Option<String>,

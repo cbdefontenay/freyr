@@ -1,15 +1,16 @@
 pub const BUTTON_STYLES: &str = r#"
-    button {
+@layer base {
+    .freyr-button {
         padding: 10px 20px;
         font-size: 16px;
         border: none;
         border-radius: 5px;
         cursor: pointer;
         transition: background-color 0.3s ease;
-        max-width: 300px;
+        display:inline-block; box-sizing:border-box; max-width:100%; overflow-wrap:anywhere;
     }
 
-    a {
+    a.freyr-button {
         text-decoration: none;
     }
 
@@ -44,30 +45,31 @@ pub const BUTTON_STYLES: &str = r#"
         border: 1px solid black;
     }
 
-    button:hover {
+    .freyr-button:hover {
         filter: brightness(90%);
     }
 
     /* Media Queries for Responsive Design */
     @media (max-width: 600px) {
-        button {
+        .freyr-button {
             padding: 12px;
             font-size: 14px;
         }
     }
 
     @media (min-width: 601px) and (max-width: 768px) {
-        button {
+        .freyr-button {
             padding: 10px 15px;
             font-size: 15px;
         }
     }
 
     @media (min-width: 769px) {
-        button {
+        .freyr-button {
             width: auto;
             padding: 10px 20px;
             font-size: 16px;
         }
     }
+}
 "#;
