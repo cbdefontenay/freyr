@@ -4,13 +4,6 @@
 
 Freyr is the norse god of fertility and prosperity and is known for his beauty. Your Dioxus app should also be as beautiful as the god Freyr is.
 
-## Documentation:
-
-#### See the documentation at this link to see how to implement all components in your web app: [freyr doc](https://docs.rs/freyr/latest/freyr/)
-#### If you wanna see a showcase of the UI components, please go to that website: [freyr showcase](https://freyr-doc.onrender.com/). 
-Find the GitHub repo here: [freyr doc repo](https://github.com/cbdefontenay/freyr-doc).
-> _Please note that the showcase website is still under development and may improve over time._
-
 ## **First**:
 ```bash
 cargo add freyr
@@ -24,27 +17,20 @@ with flexible configuration options for color schemes, layouts, and responsivene
 > Some components may change a bit, so keep that in mind, but overall they work just fine.
 > **Freyr was created out of fun to help me reuse the components I had already used in other project, while I was learning _Rust_ and Dioxus. So I also hope it's going to help you too.**
 
-## Components in the local web gallery
+## Components
 
-This checkout targets Dioxus 0.8.0-alpha.4. The sibling `freyr-test` app depends on Freyr by path, so edits to this crate appear in the gallery. From this repository, run:
+Freyr provides 19 component variants for Dioxus 0.8.0-alpha.4. Each comes with responsive defaults that you can customize with plain CSS or Tailwind CSS.
 
-```sh
-cd ../freyr-test
-dx serve --platform web
-```
-
-Use the matching Dioxus CLI (0.8.0-alpha.4). The gallery includes all 19 variants, plus separate card examples for default styling, plain CSS and Tailwind CSS.
-
-| Family | Components | What to try |
+| Family | Components | Usage |
 | --- | --- | --- |
-| Carousel | `CarouselSimple`, `CarouselWithNumbers`, `CarouselWithTimer` | Select slides in one gallery, then pause and resume the timed gallery. |
+| Carousel | `CarouselSimple`, `CarouselWithNumbers`, `CarouselWithTimer` | Navigate slides with dots or numbers, or enable automatic playback with a pause button. |
 | Tabs | `TabsPrimary`, `TabsSecondary` | Focus a tab and use Left, Right, Home or End. Each group maintains its own selection. |
 | Navigation | `Navbar`, `NavbarWithLogo`, `NavbarDropdown`, `NavbarDropdownButtons` | Narrow the navbar container to 38rem or less to reveal the menu button. |
 | Accordion | `Accordion`, `AccordionCustom`, `AccordionLeft` | Activate the header to expand text or rich content. |
 | Buttons | `BasicButton`, `EventButton` | Follow a router link or trigger a callback. Both default to the Freyr color. |
 | Dropdown | `DropdownMenu`, `DropdownMenuButton` | Select a link or action to close its menu. |
 | Dialog | `Dialog` | Open with a boolean signal, then close using either button or Escape with focus inside. |
-| Card | `FreyrCard` | Compare the default surface, optional shadow and custom classes. |
+| Card | `FreyrCard` | Wrap content in a card and customize its shadow and CSS classes. |
 | Spinner | `Spinner` | Set `duration_ms: 500` for two turns per second or `duration_ms: 2000` for one turn every two seconds. The default is 1000 ms. Reduced motion multiplies the duration by four. |
 
 ### A product page with a gallery, tabs and a size guide
@@ -224,7 +210,6 @@ fn HelpToggle() -> Element {
 
 </details>
 
-The local gallery keeps its illustrations in `freyr-test/assets/svg/`. Its `src/svg.rs` exports the Dioxus assets as `FJORD`, `DUNE`, `MOUSSE` and `HEADER`.
 
 
 ### Language switching in a routed app
